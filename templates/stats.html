@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h5 class="mb-3">Clicks over time</h5>
+        <div style="height:320px"><canvas id="clicksChart"></canvas></div>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="mb-3">Device breakdown</h5>
+        <div style="height:320px"><canvas id="deviceChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5>Link Summary</h5>
+        <p class="mb-1"><strong>Short:</strong> <a href="/{{ short.short_code }}" target="_blank">{{ full_short }}</a></p>
+        <p class="mb-1"><strong>Original:</strong> <a href="{{ short.original_url }}" target="_blank">{{ short.original_url }}</a></p>
+        <p class="mb-1"><strong>Total clicks:</strong> {{ short.clicks }}</p>
+        <p class="mb-1"><strong>Created:</strong> {{ short.created_at|date:"Y-m-d H:i" }}</p>
+        <p class="mb-1"><strong>Expiry:</strong> {% if short.expires_at %}{{ short.expires_at|date:"Y-m-d" }}{% else %}—{% endif %}</p>
+        <div class="mt-2">
+          <img src="{% url 'qr_png' short.short_code %}" alt="QR" class="img-fluid" style="border:1px solid #eee;padding:6px;border-radius:6px;">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  {{ clicks_by_day|json_script:"byDayData" }}
+  {{ device_counts|json_script:"deviceData" }}
+
+<script>
+  const byDay = JSON.parse(document.getElementById('byDayData').textContent);
+  const device = JSON.parse(document.getElementById('deviceData').textContent);
+
+  const labels = byDay.map(d => d.day);
+  const counts = byDay.map(d => d.total);
+
+
+  const ctx1 = document.getElementById('clicksChart').getContext('2d');
+  new Chart(ctx1, {
+    type: 'line',
+    data: { labels: labels, datasets: [{ label: 'Clicks', data: counts }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } }, plugins: { legend: { display: false } } }
+  });
+
+  const ctx2 = document.getElementById('deviceChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'pie',
+    data: { labels: ['Mobile','Tablet','Desktop'], datasets: [{ data: [device.mobile, device.tablet, device.desktop] }] },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+</script>
+{% endblock %}

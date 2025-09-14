@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3 class="mb-3">Your Links</h3>
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+  <thead><tr>
+    <th>Short</th><th>Original</th><th>Clicks</th><th>Created</th><th>Expiry</th><th>Status</th><th>Actions</th>
+  </tr></thead>
+  <tbody>
+    {% for l in links %}
+      <tr>
+        <td><a href="/{{ l.short_code }}" target="_blank">/{{ l.short_code }}</a></td>
+        <td style="max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          <a href="{{ l.original_url }}" target="_blank">{{ l.original_url }}</a>
+        </td>
+        <td>{{ l.clicks }}</td>
+        <td>{{ l.created_at|date:"Y-m-d H:i" }}</td>
+        <td>{% if l.expires_at %}{{ l.expires_at|date:"Y-m-d" }}{% else %}—{% endif %}</td>
+        <td>{% if l.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Off</span>{% endif %}</td>
+        <td class="d-flex gap-2">
+          <a class="btn btn-sm btn-outline-primary" style="text-decoration:none;" href="{% url 'stats' l.short_code %}">Stats</a>
+          <a class="btn btn-sm btn-outline-secondary" style="text-decoration:none;" href="{% url 'toggle_active' l.id %}">{% if l.is_active %}Disable{% else %}Enable{% endif %}</a>
+          <a class="btn btn-sm btn-outline-danger" style="text-decoration:none;" href="{% url 'delete_link' l.id %}" onclick="return confirm('Delete this link?')">Delete</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7">No links yet. Create your first one from <a href="/">home</a>.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+{% load widget_tweaks %}
+
+<div class="hero reveal">
+  <div class="hero-left">
+    <div class="slideshow" aria-hidden="true">
+      <div class="slide" style="background-image:url('{% static 'images/slide1.jpg' %}');"></div>
+      <div class="slide" style="background-image:url('{% static 'images/slide2.jpg' %}');"></div>
+      <div class="slide" style="background-image:url('{% static 'images/slide3.jpg' %}');"></div>
+    </div>
+
+    <h1>Shorten links. Track clicks. Grow trust.</h1>
+    <p class="mb-3">Create beautiful short links and track who clicked — with QR codes, password protection and real analytics.</p>
+
+    <!-- Form -->
+    <form method="post" action="{% url 'create_short' %}" class="shorten-card card shadow-sm p-4">
+      {% csrf_token %}
+
+      <!-- Original URL -->
+      <div class="mb-3">
+        <label class="form-label">Paste your long URL</label>
+        {{ form.original_url|add_class:"form-control" }}
+      </div>
+
+      <!-- Custom alias -->
+      <div class="mb-3">
+        <label class="form-label">Custom alias (optional)</label>
+        {{ form.custom_alias|add_class:"form-control" }}
+        <small class="text-muted">Example: short.ly/<b>myalias</b></small>
+      </div>
+
+      <!-- Expiry -->
+      <div class="mb-3">
+        <label class="form-label">Expiry (days, optional)</label>
+        {{ form.expires_days|add_class:"form-control" }}
+      </div>
+
+      <!-- Password -->
+      <div class="mb-3">
+        <label class="form-label">Password protect (optional)</label>
+        {{ form.password|add_class:"form-control" }}
+      </div>
+
+      <div class="d-grid">
+        <button class="btn btn-accent btn-lg">Shorten now</button>
+      </div>
+    </form>
+
+    <!-- Features -->
+    <div class="features mt-4">
+      <div class="feature-card">
+        <h6>Fast redirects</h6>
+        <p class="text-muted">Low latency and instant redirects.</p>
+      </div>
+      <div class="feature-card">
+        <h6>Analytics</h6>
+        <p class="text-muted">Device and day-wise breakdowns.</p>
+      </div>
+      <div class="feature-card">
+        <h6>QR & Security</h6>
+        <p class="text-muted">QR codes and password protection.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right-side preview -->
+  <div class="hero-right">
+    <div style="width:100%;max-width:360px;">
+      <div class="card p-3 shadow-sm">
+        <small class="text-muted">Example short link</small>
+        <div class="d-flex gap-2 mt-2">
+          <input class="form-control" readonly value="https://short.ly/abc123">
+          <button class="btn btn-outline-secondary" onclick="showToast('Copied')">Copy</button>
+        </div>
+        <div class="mt-3">
+          <img src="{% static 'images/slide1.jpg' %}" alt="preview" class="img-fluid rounded"/>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent links -->
+<div class="mt-5 reveal">
+  <h5>Recent public links</h5>
+  <ul class="list-group">
+    {% for r in recent %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <a href="/{{ r.short_code }}" target="_blank">/{{ r.short_code }}</a>
+        <span class="badge bg-secondary">{{ r.clicks }} clicks</span>
+      </li>
+    {% empty %}
+      <li class="list-group-item">No links yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% endblock %}
